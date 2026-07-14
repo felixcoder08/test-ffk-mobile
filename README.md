@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+# FFK Mobile Instagram
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application mobile React Native (Expo) : login reproduisant l'interface Instagram, feed d'images Unsplash avec scroll infini, et likes persistants par utilisateur stockés en base SQLite locale.
 
-## Get started
+## Prérequis
 
-1. Install dependencies
+- Node.js 20 ou plus
+- L'app Expo Go sur un téléphone, ou un émulateur Android/iOS
+- Une Access Key Unsplash (créer une application sur https://unsplash.com/oauth/applications)
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Installation et lancement
 
 ```bash
-npm run reset-project
+npm install
+
+cp .env.example .env
+# renseigner EXPO_PUBLIC_UNSPLASH_ACCESS_KEY
+
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Scanner le QR code avec Expo Go, ou lancer `npm run android` / `npm run ios` sur un émulateur.
 
-### Other setup steps
+## Comptes de test
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Identifiant | Mot de passe | Résultat |
+|---|---|---|
+| muser1 | mpassword1 | connexion ok |
+| muser2 | mpassword2 | connexion ok |
+| muser3 | mpassword3 | compte bloqué |
+| autre | autre | identifiants invalides |
 
-## Learn more
+## Fonctionnement
 
-To learn more about developing your project with Expo, look at the following resources:
+- Écran de login fidèle à la maquette : logo script, champs avec oeil pour afficher le mot de passe, bouton Log in désactivé tant que les champs sont vides, messages d'erreur du sujet affichés sous le formulaire.
+- Après connexion, redirection directe vers le feed. La session est conservée (AsyncStorage), l'app rouvre sur le feed.
+- Feed type Instagram : en-tête auteur, image, rangée d'actions, compteur de likes, légende. Les données viennent de l'endpoint /photos d'Unsplash trié par popularité.
+- Scroll infini avec TanStack Query et FlatList (onEndReached), pull-to-refresh, indicateur de chargement en pied de liste, écran d'erreur avec bouton réessayer.
+- Les likes sont écrits dans une base SQLite locale (expo-sqlite), table (username, photo_id) : chaque compte retrouve ses likes d'une session à l'autre sans voir ceux des autres.
+- Images affichées avec expo-image : placeholder blurhash fourni par Unsplash, transitions douces, cache disque.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Choix techniques
 
-## Join the community
+- Expo plutôt que React Native CLI : installation et lancement immédiats pour l'évaluation, pas de configuration native à la main.
+- expo-router : deux écrans (login, feed) protégés par une redirection selon la session, les fichiers de route ne font que composer les écrans des features.
+- Structure par features (auth, feed, likes) : chaque domaine regroupe son état, ses accès données et ses composants.
+- SQLite plutôt que AsyncStorage pour les likes : vraie base locale, requêtes par utilisateur, écrit de façon synchrone donc pas d'état incohérent.
+- La clé Unsplash est chargée depuis .env (non versionné). Une variable EXPO_PUBLIC_ finit dans le bundle de l'app : acceptable pour un test, en production ces appels passeraient par un backend.
+- Police Grand Hotel (Google Fonts) pour le logo, proche de la typographie Instagram.
 
-Join our community of developers creating universal apps.
+## Scripts
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx expo start    # serveur de dev
+npm run android   # émulateur android
+npm run ios       # simulateur ios (macOS)
+npm run lint      # eslint
+```
